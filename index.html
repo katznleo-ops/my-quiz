@@ -1,654 +1,623 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Which Shadow and Bone Character Are You?</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadow and Bone Character Quiz</title>
+  <style>
+    :root {
+      --ink: #182132;
+      --gold: #d8b45d;
+      --gold-light: #f1daa0;
+      --cream: #f6f0df;
+      --glass: rgba(19, 27, 45, 0.78);
+      --line: rgba(241, 218, 160, 0.22);
+    }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: #fff;
-        }
+    * { box-sizing: border-box; }
 
-        .container {
-            margin-top: -30px;
-            margin-bottom: 40px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(10px);
-            padding: 40px;
-            max-width: 700px;
-            width: 100%;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(176, 151, 91, 0.16), transparent 28rem),
+        linear-gradient(145deg, #111827 0%, #1b2438 55%, #0d1320 100%);
+    }
 
-        .welcome-screen, .quiz-screen, .result-screen {
-            display: none;
-        }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+      opacity: .22;
+    }
 
-        .welcome-screen.active, .quiz-screen.active, .result-screen.active {
-            display: block;
-            animation: fadeIn 0.5s ease-in;
-        }
+    button { font: inherit; }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    .shell {
+      width: min(1080px, calc(100% - 32px));
+      margin-inline: auto;
+    }
 
-        h1 {
-            font-size: 2em;
-            margin-bottom: 20px;
-            text-align: center;
-            color: #ffd700;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        }
+    .nav {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
 
-        .welcome-text {
-            font-size: 1.1em;
-            margin-bottom: 30px;
-            line-height: 1.6;
-            text-align: center;
-        }
+    .brand {
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
 
-        .question-container {
-            margin-bottom: 30px;
-        }
+    .nav-links { display: flex; gap: 8px; }
 
-        .question-number {
-            font-size: 0.9em;
-            color: #ffd700;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
+    .nav-button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--cream);
+      padding: 10px 16px;
+      cursor: pointer;
+    }
 
-        .question-text {
-            font-size: 1.3em;
-            margin-bottom: 20px;
-            line-height: 1.5;
-        }
+    .nav-button.active,
+    .nav-button:hover {
+      color: #111827;
+      background: var(--gold-light);
+    }
 
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+    .page { display: none; padding: 54px 0 80px; }
+    .page.active { display: block; }
 
-        .option-label {
-            display: flex;
-            align-items: flex-start;
-            cursor: pointer;
-            padding: 15px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.05);
-        }
+    .hero {
+      min-height: 420px;
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 48px;
+      align-items: center;
+      padding: 48px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--glass);
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
 
-        .option-label:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 215, 0, 0.5);
-            transform: translateX(5px);
-        }
+    .eyebrow {
+      color: var(--gold-light);
+      font-size: .78rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
 
-        .option-label input[type="radio"] {
-            margin-right: 15px;
-            margin-top: 3px;
-            cursor: pointer;
-            width: 20px;
-            height: 20px;
-            accent-color: #ffd700;
-        }
+    h1, h2, h3 { text-wrap: balance; }
 
-        .option-label input[type="radio"]:checked + span {
-            color: #ffd700;
-            font-weight: bold;
-        }
+    h1 {
+      margin: 14px 0 18px;
+      max-width: 760px;
+      font-size: clamp(2.7rem, 7vw, 5.2rem);
+      line-height: .98;
+      letter-spacing: -.04em;
+    }
 
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-            margin-bottom: 30px;
-            overflow: hidden;
-        }
+    .hero-copy {
+      max-width: 620px;
+      color: #d9d5c9;
+      font-family: "Trebuchet MS", sans-serif;
+      line-height: 1.75;
+      font-size: 1.05rem;
+    }
 
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #ffd700, #ffed4e);
-            transition: width 0.3s ease;
-        }
+    .crest {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(241, 218, 160, .34);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216,180,93,.14), transparent 62%);
+      box-shadow: 0 0 0 16px rgba(216,180,93,.025), inset 0 0 50px rgba(216,180,93,.06);
+      color: var(--gold-light);
+      font-size: clamp(4rem, 10vw, 7rem);
+    }
 
-        .button-group {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            margin-top: 30px;
-        }
+    .primary-button,
+    .secondary-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 15px 24px;
+      margin-top: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
 
-        button {
-            padding: 12px 30px;
-            font-size: 1em;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+    .primary-button {
+      color: #162032;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      box-shadow: 0 10px 28px rgba(216, 180, 93, .18);
+    }
 
-        .btn-start {
-            background: linear-gradient(135deg, #ffd700, #ffed4e);
-            color: #1a1a2e;
-        }
+    .secondary-button {
+      color: var(--cream);
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--line);
+    }
 
-        .btn-start:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
-        }
+    .primary-button:hover,
+    .secondary-button:hover { transform: translateY(-2px); }
 
-        .btn-next {
-            background: linear-gradient(135deg, #ffd700, #ffed4e);
-            color: #1a1a2e;
-        }
+    .section-heading {
+      margin: 64px 0 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--gold-light);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: 1.1rem;
+    }
 
-        .btn-next:hover:not(:disabled) {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
-        }
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
 
-        .btn-next:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+    .quote-card {
+      min-height: 330px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.055);
+    }
 
-        .btn-restart {
-            background: linear-gradient(135deg, #ff6b6b, #ff8787);
-            color: white;
-        }
+    .quote-card h3 {
+      min-height: 56px;
+      margin: 0 0 18px;
+      color: var(--gold-light);
+      font-size: 1.08rem;
+    }
 
-        .btn-restart:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
-        }
+    .quote-card p {
+      margin: 0;
+      color: #d5d1c5;
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .92rem;
+      line-height: 1.75;
+    }
 
-        .result-screen h2 {
-            font-size: 2.5em;
-            color: #ffd700;
-            margin-bottom: 20px;
-            text-align: center;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        }
+    .quiz-layout { max-width: 760px; margin-inline: auto; }
 
-        .result-description {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 20px;
-            border-radius: 8px;
-            border-left: 4px solid #ffd700;
-            line-height: 1.8;
-            font-size: 1.05em;
-            margin-bottom: 30px;
-        }
+    .quiz-card {
+      min-height: 520px;
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--glass);
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
 
-        .score-breakdown {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
+    .welcome-screen, .quiz-screen, .result-screen { display: none; }
+    .welcome-screen.active, .quiz-screen.active, .result-screen.active {
+      display: block;
+      animation: reveal .38s ease-out;
+    }
 
-        .score-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .score-item:last-child {
-            border-bottom: none;
-        }
+    .welcome-screen { text-align: center; }
 
-        .score-name {
-            font-weight: bold;
-            color: #ffd700;
-        }
+    .welcome-screen h1 {
+      max-width: none;
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+    }
 
-        .score-points {
-            color: #fff;
-        }
+    .welcome-text {
+      max-width: 590px;
+      margin: 0 auto;
+      color: #d8d4c8;
+      font-family: "Trebuchet MS", sans-serif;
+      line-height: 1.75;
+    }
 
-        .skipped-questions {
-            text-align: center;
-            font-size: 0.9em;
-            color: #ffcc00;
-            margin-top: 20px;
-        }
+    .progress-bar {
+      height: 7px;
+      margin-bottom: 28px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+    }
 
-        .hack-input {
-            position: fixed;
-            bottom: -9999px;
-        }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      transition: width .35s ease;
+    }
 
-        .banana-result {
-            font-size: 1.2em;
-            text-align: center;
-            line-height: 1.8;
-        }
+    .question-number {
+      color: var(--gold-light);
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .78rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
 
-        .page-header {
-            text-align: center;
-            margin-bottom: 50px;
-        }
+    .question-text {
+      margin: 12px 0 22px;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      line-height: 1.35;
+    }
 
-        .page-header h2 {
-            font-size: 2.5em;
-            color: #ffd700;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        }
+    .options { display: grid; gap: 10px; }
 
-        .page-header h3 {
-            font-size: 1.2em;
-            color: #ffd700;
-            margin-bottom: 10px;
-            margin-top: 1px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        }
+    .option-label {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+      font-family: "Trebuchet MS", sans-serif;
+      cursor: pointer;
+      transition: .18s ease;
+    }
 
-        .page-header h4 {
-            font-size: 2.3em;
-            color: #ffd700;
-            margin-bottom: 10px;
-            margin-top: 20px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        }
+    .option-label:hover {
+      border-color: rgba(241,218,160,.48);
+      background: rgba(241,218,160,.07);
+      transform: translateX(3px);
+    }
 
-        .page-header p {
-            padding: 10px 20px;
-            font-size: 0.9em;
-            line-height: 1.6;
-            color: #e0e0e0;
-            max-width: 800px;
-            margin-top: 15px;
-            margin-left: auto;
-            margin-right: auto;
-            margin-bottom: -5px;
-        }
+    .option-label:has(input:checked) {
+      border-color: var(--gold);
+      background: rgba(216,180,93,.13);
+    }
 
-        .quote-container {
-            margin-left: auto;
-            margin-right: auto;
-            text-align: left;
-            background: rgba(255, 255, 255, 0.05);
-            border: 4px dashed #ffd700;
-            padding: 20px;
-            margin-top: 30px;
-            border-radius: 8px;
-            max-width: 780px;
-            width: 100%
-        } 
+    .option-label input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--gold);
+    }
 
-        #marginError {
-            margin-top: -10px;
-            margin-bottom: -10px;
-        }
+    .quiz-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
 
-    </style>
+    #nextBtn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .result-screen h2 {
+      margin: 0 0 18px;
+      color: var(--gold-light);
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      text-align: center;
+    }
+
+    .result-description {
+      padding: 20px;
+      border-left: 3px solid var(--gold);
+      background: rgba(255,255,255,.055);
+      line-height: 1.75;
+    }
+
+    .score-breakdown { margin-top: 18px; }
+
+    .score-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-family: "Trebuchet MS", sans-serif;
+    }
+
+    .score-name { color: var(--gold-light); }
+
+    .skipped-questions {
+      margin-top: 14px;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    .hack-input { position: fixed; bottom: -1000px; }
+
+    .footer {
+      padding: 24px 0 38px;
+      border-top: 1px solid var(--line);
+      color: #aaa695;
+      text-align: center;
+      font-size: .78rem;
+      letter-spacing: .08em;
+    }
+
+    @media (max-width: 780px) {
+      .nav { height: auto; padding: 16px 0; gap: 12px; }
+      .brand { max-width: 150px; }
+      .hero { grid-template-columns: 1fr; padding: 28px 22px; }
+      .crest { display: none; }
+      .quote-grid { grid-template-columns: 1fr; }
+      .quote-card { min-height: 0; }
+      .page { padding-top: 28px; }
+    }
+  </style>
 </head>
 <body>
-    <input type="text" id="hackInput" class="hack-input" placeholder="Type _hack here...">
-    
-    <div class="page-header">
-        <h2>Shadow and Bone Character Quiz SSR Project</h2>
-        <p>--------------- By Leo Katz ---------------</p>
-        <h3>Step into the world of Ravka to find the character you most resemble!</h3>
-        <p>Bellow is both the personality quiz for Shadow and Bone and an explanation of my thinking process when creating the personalities for the characters and the quiz. I also included quotes from the book to support my quiz question options.
-        </p>
+  <div class="shell">
+    <nav class="nav" aria-label="Main navigation">
+      <div class="brand">Ravka Character Study</div>
+      <div class="nav-links">
+        <button class="nav-button active" data-page="info">About</button>
+        <button class="nav-button" data-page="quiz">Take quiz</button>
+      </div>
+    </nav>
 
-        <h4>The Explanation:</h4>
-        <div id="marginError">
-        <p>Three quotes showing my reasoning process when creating the quiz questions and responses.</p>
+    <main>
+      <section id="infoPage" class="page active">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">A Shadow and Bone personality quiz</div>
+            <h1>Discover your place in Ravka.</h1>
+            <p class="hero-copy">Step into the Grisha world and find the character whose choices, values, and temperament most closely resemble yours.</p>
+            <button class="primary-button" id="startFromInfo">Begin the quiz</button>
+          </div>
+          <div class="crest" aria-hidden="true">✦</div>
         </div>
 
-        <div class="quote-container">
-            <h3>Quote #1: Alina Starkov inspired trait Question 1</h3>
-                <p style="font-style: italic; color: #e0e0e0; margin-top: 10px;">This quote takes place when Alina and Mal are on a sandskiff in the shadow fold, being attacked by the vicious monsters that live there, the volcra. The text states, "I looked up and saw...two volcra swooping down on us. I huddled over Mal, shielding his body with mine. I knew it was futile, but it was all I could offer."(Bardugo, 33). This quote shows that when the volcra attacked her best friend, Mal, Alina was instantly motivated to protect him, even at the cost of her own body, even knowing there was no hope. This supports the answer option because the quote clearly shows Alina stepping into danger to save her friend, who was definitely in major trouble at that time. She did this at risk to herself and gave it her all.</p>
-        </div>
-        
-        <div class="quote-container">
-            <h3>Quote #2: Alina Starkov inspired trait Question 2</h3>
-                <p style="font-style: italic; color: #e0e0e0; margin-top: 10px;">This quote takes place when Alina is in Bagra's Hut, where she is participating in one of their weekly lessons together. The text states: "I reached out to the thing within me that I'd kept hidden for so long. <em>I'm sorry,</em> I whispered to it. <em>I'm sorry I left you so long in the dark. I'm sorry, but I'm ready now.</em> I called and the light answered."(Bardugo, 182). This quote shows how Alina finally summoned her power after being unable to use it for a long time because she was harboring a deep fear from her childhood that she struggled to overcome. This supports the answer option because when Alina arrived in the palace, she experienced a life-altering situation and was reluctant to embrace the change. However, in the hut, she fights back her fear and finally unlockes her true power, showing genuine perserverance and a deep inner strength.</p>
+        <h2 class="section-heading">The thinking behind the characters</h2>
+        <div class="quote-grid">
+          <article class="quote-card">
+            <h3>Alina Starkov — courage</h3>
+            <p>“I was not a very good liar, but I was a good friend. And I was going to find Mal.” Alina begins hesitant and uncertain, but repeatedly chooses responsibility over comfort. Her options reflect loyalty, doubt, sacrifice, and the courage to become more than others expect.</p>
+          </article>
+          <article class="quote-card">
+            <h3>Alina Starkov — identity</h3>
+            <p>“I was tired of being afraid.” Alina’s struggle is not only against outside threats, but against the limits imposed by other people. Her questions test whether someone moves toward responsibility despite fear and discovers strength within themselves.</p>
+          </article>
+          <article class="quote-card">
+            <h3>The Darkling — ambition</h3>
+            <p>“You and I are going to change the world.” The Darkling values power, legacy, and control. His responses emphasize ruthless purpose and a belief that achieving a grand goal can justify difficult choices.</p>
+          </article>
         </div>
 
-        <div class="quote-container">
-            <h3>Quote #3: The Darkling inspired trait Question 4</h3>
-                <p style="font-style: italic; color: #e0e0e0; margin-top: 10px;">This quote takes place when Alina and the Darkling are alone in a room together, where the Darkling is intimite with her and tells her that "The problem with wanting is it makes us weak."(Bardugo, 240). This quote shows the Darkling's complete obsession with control and power, as he seduced Alina through affection, but he also admits that being with and liking her makes him weak. This shows his true focus in life is power and legacy, rather then being together and happy with someone. This supports the answer choice I wrote because it shows that the Darkling does not value simple pleasures, desires, and love. Instead, he is utterly focused on what can give him more power and control, striving to build himself a lasting legacy.</p>
-        </div>
+        <p class="hero-copy" style="margin:32px auto 0;text-align:center;">The final three questions are playful comparisons based on color, food, and hobbies rather than textual evidence.</p>
+      </section>
 
-        <p>The quotes and explainations above demonstrate my thinking process when it came to creating the quiz question options. The personality quiz itself is located below. Enjoy 😁😁😁!</p>
+      <section id="quizPage" class="page">
+        <div class="quiz-layout">
+          <div class="quiz-card">
+            <input type="text" id="hackInput" class="hack-input" aria-hidden="true">
 
-        <h4>The Personality Quiz: </h4>
-    </div>
-    
-    <div class="container">
-        <!-- Welcome Screen -->
-        <div class="welcome-screen active">
-            <h1>🗡️ Which Shadow and Bone Character Are You? 🗡️</h1>
-            <p class="welcome-text">
-                Discover which Shadow and Bone character you are most like! You will answer 8 questions that will determine what character you resemble the most. Remember to answer the questions honestly and have fun! 
-            </p>
-            <div class="button-group">
-                <button class="btn-start" onclick="startQuiz()">Start Quiz</button>
+            <div class="welcome-screen active">
+              <div class="eyebrow">Which Shadow and Bone character are you?</div>
+              <h1>Answer honestly.</h1>
+              <p class="welcome-text">Eight questions will reveal the character you most resemble. Choose the response that feels closest to what you would actually do.</p>
+              <button class="primary-button" id="startQuiz">Start quiz</button>
             </div>
-            <p style="font-size: 0.8em; text-align: center; margin-top: 20px; color: #aaa;">
-               Note: The last 3 questions are not strategically chosen with supporting text evidence, they are just fun, relatable questions based off of inferences from the book.
-            </p>
-        </div>
 
-        <div class="quiz-screen">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
+            <div class="quiz-screen">
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <div id="quizContent"></div>
+              <div class="quiz-actions">
+                <button class="primary-button" id="nextBtn" disabled>Next question</button>
+              </div>
             </div>
-            <div id="quizContent"></div>
-            <div class="button-group">
-                <button class="btn-next" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+
+            <div class="result-screen">
+              <h2 id="resultCharacter"></h2>
+              <div id="resultDescription" class="result-description"></div>
+              <div id="scoreBreakdown" class="score-breakdown"></div>
+              <div id="skippedQuestionsInfo" class="skipped-questions"></div>
+              <div style="text-align:center">
+                <button class="secondary-button" id="restartQuiz">Take quiz again</button>
+              </div>
             </div>
+          </div>
         </div>
+      </section>
+    </main>
 
-        <div class="result-screen">
-            <h2 id="resultCharacter"></h2>
-            <div id="resultDescription" class="result-description"></div>
-            <div class="score-breakdown" id="scoreBreakdown"></div>
-            <div id="skippedQuestionsInfo" class="skipped-questions"></div>
-            <div class="button-group">
-                <button class="btn-restart" onclick="restartQuiz()">Take Quiz Again</button>
-            </div>
-        </div>
-    </div>
-    
-    <div class="page-header">
-        <h3>Thank you for visiting this website!</h3>
-    </div>
-    
-    <script>
-        const quiz = {
-            title: 'Which Shadow and Bone Character Are You?',
-            questions: [
-                {
-                    text: 'Your friend is in major trouble. What is your immediate reaction?',
-                    options: [
-                        { choice: 'Do whatever it takes to save them, even if it means stepping into danger yourself.', points: 2 },
-                        { choice: 'Use your unique talents, connections, or charm to secure them a safe escape.', points: 2 },
-                        { choice: 'Drop everything, track them down, and protect them at all costs.', points: 2 },
-                        { choice: 'Take swift, ruthless action against the source of the problem to eliminate the threat entirely.', points: 2 },
-                    ]
-                },
-                {
-                    text: 'When faced with a massive, life-altering challenge, how do you respond?',
-                    options: [
-                        { choice: 'Feel overwhelmed and reluctant at first, but ultimately rise to the occasion to do what is right.', points: 3 },
-                        { choice: 'Adapt to your circumstances, trying to keep the peace and remain valuable to those around you.', points: 3 },
-                        { choice: 'Rely on your instincts, grit, and practical skills to push through the hardship.', points: 3 },
-                        { choice: 'Intensely strategize, seeing the challenge as an opportunity to change the world your way.', points: 3 },
-                    ]
-                },
-                {
-                    text: 'How do you handle feelings of betrayal by someone you trusted?',
-                    options: [
-                        { choice: 'It breaks your heart, but you forgive them if they show genuine remorse and desire for redemption.', points: 2 },
-                        { choice: 'You are deeply hurt, but you might keep your head down and bide your time until the moment is right.', points: 2 },
-                        { choice: 'You confront them honestly and fight for the relationship if they are truly important to you.', points: 2 },
-                        { choice: 'You never forgive them. Betrayal is a threat that must be met with severe consequences.', points: 2 },
-                    ]
-                },
-                {
-                    text: 'What do you value most in life?',
-                    options: [
-                        { choice: 'Finding your inner strength and using it to protect the innocent.', points: 3 },
-                        { choice: 'Beauty, close friendships, and a comfortable place in the world.', points: 3 },
-                        { choice: 'Simple, grounding connections and the freedom to enjoy them without obligations.', points: 3 },
-                        { choice: 'Power, control, and a legacy that outlasts you.', points: 3 },
-                    ]
-                },
-                {
-                    text: 'Your ideal sanctuary would be:',
-                    options: [
-                        { choice: 'A place where you are free to be yourself without the weight of the world\'s expectations.', points: 2 },
-                        { choice: 'A safe, luxurious environment filled with laughter, gossip, and good company.', points: 2 },
-                        { choice: 'Anywhere out in the wild, as long as you are with the people you love.', points: 2 },
-                        { choice: 'A secure empire built on your own terms, where you call all the shots.', points: 2 },
-                    ]
-                },
-                {
-                    text: 'What is your favorite color?',
-                    options: [
-                        { choice: 'Yellow.', points: 1 },
-                        { choice: 'Pink.', points: 1 },
-                        { choice: 'Green', points: 1 },
-                        { choice: 'Black', points: 1 },
-                    ]
-                },
-                {
-                    text: 'What is your preferred type of food?',
-                    options: [
-                        { choice: 'A plain, homecooked meal.', points: 1 },
-                        { choice: 'Fancy sweets and other delicate foods.', points: 1 },
-                        { choice: 'A simple snack for on the move/in the wilderness.', points: 1 },
-                        { choice: 'A large, extravagant feast.', points: 1 },
-                    ]
-                },
-                {
-                    text: 'What do you enjoy to do in your free time?',
-                    options: [
-                        { choice: 'Play board games or read a book.', points: 1 },
-                        { choice: 'Try on new clothes and put on makeup with friends.', points: 1 },
-                        { choice: 'Spend time in nature with a friend or alone.', points: 1 },
-                        { choice: 'Focus on planning your future.', points: 1 },
-                    ]
-                }
-            ],
-            scores: {
-                Alina_Starkov: 0,
-                Genya_Safin: 0,
-                Mal_Oretsev: 0,
-                The_Darkling: 0,
-                banana: 0
-            },
-            skippedQs: 0,
-            currentQuestion: 0
-        };
+    <footer class="footer">Shadow and Bone Character Quiz · By Leo Katz</footer>
+  </div>
 
-        const results = {
-            Alina_Starkov: {
-                name: 'Alina Starkov',
-                description: 'You are Alina Starkov.\n\nYou are defined by a strong humility and a fierce desire to protect those you care about. Often feeling like an outsider, there is still a deep, resilient part of you that always tries to do the right thing. Despite being talented, you have trouble overcoming your own self doubts and fears, though you persevere in the end.'
-            },
-            Genya_Safin: {
-                name: 'Genya Safin',
-                description: 'You are Genya Safin.\n\nYou are a gentle and kind person with an unmatched elegance and resilience. You are empathic and use your talents to help others around you. You possess a strong sense of morality and are a loyal friend, but you may be intoxicated by a luxurious or better life.'
-            },
-            Mal_Oretsev: {
-                name: 'Mal Oretsev',
-                description: 'You are Mal Oretsev.\n\nYou are a loyal, grounded, and protective individual who cares deeply for your friends. You take risks for those you love, and have a strong connection to nature. You also have a tendency to forge ahead, which can help you find your way through unknown areas of life.'
-            },
-            The_Darkling: {
-                name: 'The Darkling',
-                description: 'You are The Darkling.\n\nAs the Darkling, you possess a strong, ambitious individual who works hard to reshape the world into what you think is best. You control others by giving them a purpose, yet you yourself may be isolated by your elevated status, finding yourself carrying a massive burden you cannot possibly hold.'
-            },
-            banana: {
-                name: '🍌 BANANA 🍌',
-                description: '🍌 🍌 🍌 ! banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana banana 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌 🍌'
-            }
-        };
+  <script>
+    const quiz = {
+      title: 'Which Shadow and Bone Character Are You?',
+      questions: [
+        { text: 'Your friend is in major trouble. What is your immediate reaction?', options: [
+          { choice: 'Do whatever it takes to save them, even if it means stepping into danger yourself.', points: 2 },
+          { choice: 'Use your unique talents, connections, or charm to secure them a safe escape.', points: 2 },
+          { choice: 'Drop everything, track them down, and protect them at all costs.', points: 2 },
+          { choice: 'Take swift, ruthless action against the source of the problem to eliminate the threat entirely.', points: 2 }
+        ]},
+        { text: 'When faced with a massive, life-altering challenge, how do you respond?', options: [
+          { choice: 'Feel overwhelmed and reluctant at first, but ultimately rise to the occasion to do what is right.', points: 3 },
+          { choice: 'Adapt to your circumstances, trying to keep the peace and remain valuable to those around you.', points: 3 },
+          { choice: 'Rely on your instincts, grit, and practical skills to push through the hardship.', points: 3 },
+          { choice: 'Intensely strategize, seeing the challenge as an opportunity to change the world your way.', points: 3 }
+        ]},
+        { text: 'How do you handle feelings of betrayal by someone you trusted?', options: [
+          { choice: 'It breaks your heart, but you forgive them if they show genuine remorse and desire for redemption.', points: 2 },
+          { choice: 'You are deeply hurt, but you might keep your head down and bide your time until the moment is right.', points: 2 },
+          { choice: 'You confront them honestly and fight for the relationship if they are truly important to you.', points: 2 },
+          { choice: 'You never forgive them. Betrayal is a threat that must be met with severe consequences.', points: 2 }
+        ]},
+        { text: 'What do you value most in life?', options: [
+          { choice: 'Finding your inner strength and using it to protect the innocent.', points: 3 },
+          { choice: 'Beauty, close friendships, and a comfortable place in the world.', points: 3 },
+          { choice: 'Simple, grounding connections and the freedom to enjoy them without obligations.', points: 3 },
+          { choice: 'Power, control, and a legacy that outlasts you.', points: 3 }
+        ]},
+        { text: 'Your ideal sanctuary would be:', options: [
+          { choice: 'A place where you are free to be yourself without the weight of the world’s expectations.', points: 2 },
+          { choice: 'A safe, luxurious environment filled with laughter, gossip, and good company.', points: 2 },
+          { choice: 'Anywhere out in the wild, as long as you are with the people you love.', points: 2 },
+          { choice: 'A secure empire built on your own terms, where you call all the shots.', points: 2 }
+        ]},
+        { text: 'What is your favorite color?', options: [
+          { choice: 'Yellow.', points: 1 }, { choice: 'Pink.', points: 1 }, { choice: 'Green.', points: 1 }, { choice: 'Black.', points: 1 }
+        ]},
+        { text: 'What is your preferred type of food?', options: [
+          { choice: 'A plain, home-cooked meal.', points: 1 },
+          { choice: 'Fancy sweets and other delicate foods.', points: 1 },
+          { choice: 'A simple snack for on the move or in the wilderness.', points: 1 },
+          { choice: 'A large, extravagant feast.', points: 1 }
+        ]},
+        { text: 'What do you enjoy doing in your free time?', options: [
+          { choice: 'Play board games or read a book.', points: 1 },
+          { choice: 'Try on new clothes and put on makeup with friends.', points: 1 },
+          { choice: 'Spend time in nature with a friend or alone.', points: 1 },
+          { choice: 'Focus on planning your future.', points: 1 }
+        ]}
+      ],
+      scores: { Alina_Starkov: 0, Genya_Safin: 0, Mal_Oretsev: 0, The_Darkling: 0, banana: 0 },
+      skippedQs: 0,
+      currentQuestion: 0
+    };
 
-        function startQuiz() {
-            document.querySelector('.welcome-screen').classList.remove('active');
-            document.querySelector('.quiz-screen').classList.add('active');
-            displayQuestion();
-            setupHackInput();
+    const results = {
+      Alina_Starkov: { name: 'Alina Starkov', description: 'You are defined by humility, resilience, and a fierce desire to protect the people you love. Even when you feel like an outsider, you rise to meet responsibility and discover strength you did not know you had.' },
+      Genya_Safin: { name: 'Genya Safin', description: 'You are gentle and empathetic, with elegance and resilience. You notice what others need, value close friendships, and use your talents to make life better for the people around you.' },
+      Mal_Oretsev: { name: 'Mal Oretsev', description: 'You are loyal, grounded, and protective. You care deeply for your friends, trust practical skills and instincts, and are willing to take risks for the people you love.' },
+      The_Darkling: { name: 'The Darkling', description: 'You are ambitious and strategic. You want to reshape the world according to a clear vision, build a lasting legacy, and take decisive action when a situation demands control.' },
+      banana: { name: '🍌 BANANA 🍌', description: '🍌 Banana banana banana—banana banana banana. You have transcended the borders of Ravka and achieved the legendary fruit finale. 🍌' }
+    };
+
+    function showPage(pageName) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.querySelectorAll('.nav-button').forEach(button => button.classList.toggle('active', button.dataset.page === pageName));
+      document.getElementById(pageName === 'quiz' ? 'quizPage' : 'infoPage').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-button').forEach(button => {
+      button.addEventListener('click', () => showPage(button.dataset.page));
+    });
+
+    document.getElementById('startFromInfo').addEventListener('click', () => showPage('quiz'));
+
+    function startQuiz() {
+      document.querySelector('.welcome-screen').classList.remove('active');
+      document.querySelector('.quiz-screen').classList.add('active');
+      displayQuestion();
+      setupHackInput();
+    }
+
+    document.getElementById('startQuiz').addEventListener('click', startQuiz);
+
+    function displayQuestion() {
+      const question = quiz.questions[quiz.currentQuestion];
+      document.getElementById('progressFill').style.width = `${((quiz.currentQuestion + 1) / quiz.questions.length) * 100}%`;
+
+      document.getElementById('quizContent').innerHTML = `
+        <div>
+          <div class="question-number">Question ${quiz.currentQuestion + 1} of ${quiz.questions.length}</div>
+          <div class="question-text">${question.text}</div>
+          <div class="options">
+            ${question.options.map((option, index) => `
+              <label class="option-label">
+                <input type="radio" name="answer" value="${index}">
+                <span>${option.choice}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>`;
+
+      document.getElementById('nextBtn').disabled = true;
+      document.querySelectorAll('input[name="answer"]').forEach(input => {
+        input.addEventListener('change', () => { document.getElementById('nextBtn').disabled = false; });
+      });
+    }
+
+    function nextQuestion() {
+      const selected = document.querySelector('input[name="answer"]:checked');
+      if (!selected) return;
+
+      const choiceIndex = Number(selected.value);
+      const points = quiz.questions[quiz.currentQuestion].options[choiceIndex].points;
+      const characterKeys = ['Alina_Starkov', 'Genya_Safin', 'Mal_Oretsev', 'The_Darkling'];
+      quiz.scores[characterKeys[choiceIndex]] += points;
+      quiz.currentQuestion++;
+
+      if (quiz.currentQuestion < quiz.questions.length) displayQuestion();
+      else showResult();
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+    function showResult() {
+      const maxScore = Math.max(...Object.values(quiz.scores));
+      const winners = Object.keys(quiz.scores).filter(key => quiz.scores[key] === maxScore);
+      const winner = winners[0];
+      const resultData = results[winner];
+
+      document.querySelector('.quiz-screen').classList.remove('active');
+      document.querySelector('.result-screen').classList.add('active');
+      document.getElementById('resultCharacter').textContent = resultData.name;
+      document.getElementById('resultDescription').innerHTML = resultData.description.replace(/\n/g, '<br>');
+
+      document.getElementById('scoreBreakdown').innerHTML = `
+        <h3 style="color:var(--gold-light);margin:20px 0 8px">Your scores</h3>
+        ${Object.entries(results).filter(([key]) => key !== 'banana').map(([key, data]) => `
+          <div class="score-item"><span class="score-name">${data.name}</span><span>${quiz.scores[key]} points</span></div>
+        `).join('')}
+        ${quiz.scores.banana > 0 ? `<div class="score-item"><span class="score-name">Banana</span><span>${quiz.scores.banana} points</span></div>` : ''}`;
+
+      document.getElementById('skippedQuestionsInfo').textContent = quiz.skippedQs ? `Skipped Questions: ${quiz.skippedQs}` : '';
+    }
+
+    function restartQuiz() {
+      quiz.scores = { Alina_Starkov: 0, Genya_Safin: 0, Mal_Oretsev: 0, The_Darkling: 0, banana: 0 };
+      quiz.skippedQs = 0;
+      quiz.currentQuestion = 0;
+      document.querySelector('.result-screen').classList.remove('active');
+      document.querySelector('.welcome-screen').classList.add('active');
+    }
+
+    document.getElementById('restartQuiz').addEventListener('click', restartQuiz);
+
+    function setupHackInput() {
+      const hackInput = document.getElementById('hackInput');
+      document.addEventListener('keydown', e => {
+        if (/^[a-zA-Z_]$/.test(e.key)) hackInput.focus();
+      });
+      hackInput.addEventListener('input', () => {
+        if (hackInput.value.toLowerCase().includes('_hack')) {
+          triggerHack();
+          hackInput.value = '';
         }
+      });
+    }
 
-        function displayQuestion() {
-            const question = quiz.questions[quiz.currentQuestion];
-            const progressPercent = ((quiz.currentQuestion + 1) / quiz.questions.length) * 100;
-            
-            document.getElementById('progressFill').style.width = progressPercent + '%';
-
-            let html = `
-                <div class="question-container">
-                    <div class="question-number">Question ${quiz.currentQuestion + 1} of ${quiz.questions.length}</div>
-                    <div class="question-text">${question.text}</div>
-                    <div class="options">
-            `;
-
-            question.options.forEach((option, index) => {
-                html += `
-                    <label class="option-label">
-                        <input type="radio" name="answer" value="${index}" onchange="enableNextButton()">
-                        <span>${option.choice}</span>
-                    </label>
-                `;
-            });
-
-            html += `
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('quizContent').innerHTML = html;
-            document.getElementById('nextBtn').disabled = true;
-        }
-
-        function enableNextButton() {
-            document.getElementById('nextBtn').disabled = false;
-        }
-
-        function nextQuestion() {
-            const selected = document.querySelector('input[name="answer"]:checked');
-            
-            if (selected) {
-                const choiceIndex = parseInt(selected.value);
-                const points = quiz.questions[quiz.currentQuestion].options[choiceIndex].points;
-
-                if (choiceIndex === 0) {
-                    quiz.scores.Alina_Starkov += points;
-                } else if (choiceIndex === 1) {
-                    quiz.scores.Genya_Safin += points;
-                } else if (choiceIndex === 2) {
-                    quiz.scores.Mal_Oretsev += points;
-                } else {
-                    quiz.scores.The_Darkling += points;
-                }
-
-                quiz.currentQuestion++;
-
-                if (quiz.currentQuestion < quiz.questions.length) {
-                    displayQuestion();
-                } else {
-                    showResult();
-                }
-            }
-        }
-
-        function showResult() {
-            const maxScore = Math.max(...Object.values(quiz.scores));
-            const winners = Object.keys(quiz.scores).filter(key => quiz.scores[key] === maxScore);
-            const winner = winners[0];
-
-            document.querySelector('.quiz-screen').classList.remove('active');
-            document.querySelector('.result-screen').classList.add('active');
-
-            const resultData = results[winner];
-            document.getElementById('resultCharacter').textContent = resultData.name;
-            document.getElementById('resultDescription').innerHTML = resultData.description.replace(/\n/g, '<br>');
-
-            let scoreHtml = '<h3 style="color: #ffd700; margin-bottom: 15px;">Your Scores:</h3>';
-            scoreHtml += `<div class="score-item"><span class="score-name">Alina Starkov:</span> <span class="score-points">${quiz.scores.Alina_Starkov} points</span></div>`;
-            scoreHtml += `<div class="score-item"><span class="score-name">Genya Safin:</span> <span class="score-points">${quiz.scores.Genya_Safin} points</span></div>`;
-            scoreHtml += `<div class="score-item"><span class="score-name">Mal Oretsev:</span> <span class="score-points">${quiz.scores.Mal_Oretsev} points</span></div>`;
-            scoreHtml += `<div class="score-item"><span class="score-name">The Darkling:</span> <span class="score-points">${quiz.scores.The_Darkling} points</span></div>`;
-            
-            if (quiz.scores.banana > 0) {
-                scoreHtml += `<div class="score-item"><span class="score-name">🍌 Banana:</span> <span class="score-points">${quiz.scores.banana} points</span></div>`;
-            }
-
-            document.getElementById('scoreBreakdown').innerHTML = scoreHtml;
-
-            if (quiz.skippedQs > 0) {
-                document.getElementById('skippedQuestionsInfo').innerHTML = `⏭️ Skipped Questions: ${quiz.skippedQs}`;
-            }
-        }
-
-        function restartQuiz() {
-            quiz.scores = {
-                Alina_Starkov: 0,
-                Genya_Safin: 0,
-                Mal_Oretsev: 0,
-                The_Darkling: 0,
-                banana: 0
-            };
-            quiz.skippedQs = 0;
-            quiz.currentQuestion = 0;
-
-            document.querySelector('.result-screen').classList.remove('active');
-            document.querySelector('.welcome-screen').classList.add('active');
-        }
-
-        function setupHackInput() {
-            const hackInput = document.getElementById('hackInput');
-            
-            document.addEventListener('keydown', (e) => {
-                if (e.key.match(/^[a-zA-Z_]$/)) {
-                    hackInput.focus();
-                }
-            });
-
-            hackInput.addEventListener('input', (e) => {
-                if (hackInput.value.toLowerCase().includes('_hack')) {
-                    triggerHack();
-                    hackInput.value = '';
-                }
-            });
-        }
-
-        function triggerHack() {
-            const charChoice = prompt("*HACK ACTIVATED*\n\nType the exact character you want to be:\n- Alina_Starkov\n- Genya_Safin\n- Mal_Oretsev\n- The_Darkling\n- BANANA");
-            
-            if (charChoice) {
-                const validChars = ['Alina_Starkov', 'Genya_Safin', 'Mal_Oretsev', 'The_Darkling', 'BANANA'];
-                
-                if (validChars.includes(charChoice)) {
-                    const scoreKey = charChoice === 'BANANA' ? 'banana' : charChoice;
-                    quiz.scores[scoreKey] = 999;
-                    
-                    document.querySelector('.quiz-screen').classList.remove('active');
-                    showResult();
-                } else {
-                    alert('Invalid character name! Please try again.');
-                }
-            }
-        }
-    </script>
+    function triggerHack() {
+      const charChoice = prompt('HACK ACTIVATED\n\nType the exact character you want:\n- Alina_Starkov\n- Genya_Safin\n- Mal_Oretsev\n- The_Darkling\n- BANANA');
+      if (!charChoice) return;
+      const validChars = ['Alina_Starkov', 'Genya_Safin', 'Mal_Oretsev', 'The_Darkling', 'BANANA'];
+      if (!validChars.includes(charChoice)) {
+        alert('Invalid character name! Please try again.');
+        return;
+      }
+      const scoreKey = charChoice === 'BANANA' ? 'banana' : charChoice;
+      quiz.scores[scoreKey] = 999;
+      document.querySelector('.quiz-screen').classList.remove('active');
+      showResult();
+    }
+  </script>
 </body>
 </html>
